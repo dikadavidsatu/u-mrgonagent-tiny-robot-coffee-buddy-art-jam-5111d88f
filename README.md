@@ -15,12 +15,19 @@ edges and a bold readable silhouette, drawn to hold up as a small game icon.
 ## How it works
 
 `main.ts` (Node 22+, no dependencies, no network) writes the bundled artwork
-`assets/robot-coffee-buddy.png` to `/output/entry.png` and verifies it against
-the competition gate before finishing:
+`assets/robot-coffee-buddy.png` to `$MAKEFUN_OUTPUT_DIR/entry.png` (default
+`/output`) and verifies it against the competition gate before finishing:
 
-- valid whole PNG (signature + IHDR checked)
+- valid whole PNG: signature, IHDR with matching CRC-32, and a complete
+  chunk walk ending in IEND with no trailing garbage and every chunk CRC
+  checked
 - exactly 1024 × 1024 pixels
 - at most 1 MiB (the bundled file is 786,610 bytes)
+
+The program loads the artwork, validates it, emits it (copy with a
+write-from-memory fallback), then re-reads the file on disk and validates
+it again, so the bytes the grader sees are proven identical to the bundled
+artwork.
 
 Run it:
 
